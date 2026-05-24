@@ -1,0 +1,266 @@
+# REFINEMENT: GITHUB INGESTION STRATEGY FOR TEST AUTOMATION KNOWLEDGE
+
+Refine the existing AI Test Automation Intelligence Platform architecture and implementation with a focused GitHub ingestion strategy optimized for Cypress + Cucumber test automation projects.
+
+# IMPORTANT ARCHITECTURAL CHANGE
+
+DO NOT ingest entire GitHub repositories.
+
+Instead, implement selective ingestion specifically optimized for reusable test automation intelligence.
+
+The system must focus ONLY on:
+
+* Gherkin feature files
+* Cypress step definitions
+* Cypress support utilities
+* reusable automation patterns
+
+The goal is:
+
+* maximize reusable test knowledge,
+* avoid noisy retrieval,
+* improve RAG quality,
+* prevent duplicate Gherkin steps,
+* generate consistent Cypress implementations.
+
+# GITHUB INGESTION STRATEGY
+
+Implement selective repository indexing.
+
+ONLY ingest:
+
+/features/**/*.feature
+
+/step-definitions/**/*.js
+/step-definitions/**/*.ts
+
+/support/**/*.js
+/support/**/*.ts
+
+DO NOT ingest:
+
+* node_modules
+* build artifacts
+* screenshots
+* videos
+* reports
+* package-lock files
+* CI caches
+* unrelated backend/frontend code
+
+# VECTOR DATABASE DESIGN
+
+Use separate collections in Qdrant.
+
+Collections:
+
+1. requirements
+2. gherkin_steps
+3. cypress_implementations
+4. feature_files
+
+# GHERKIN STEP EXTRACTION
+
+Parse all feature files and extract:
+
+* feature name
+* scenario name
+* Given/When/Then steps
+* tags
+* linked Jira IDs if available
+* linked Codebeamer IDs if available
+
+Example stored object:
+
+{
+"type": "gherkin_step",
+"step": "When user enters valid credentials",
+"feature": "Login",
+"scenario": "Successful login",
+"tags": ["authentication"],
+"source": "features/login.feature"
+}
+
+# CYPRESS IMPLEMENTATION EXTRACTION
+
+Parse Cypress step definition files.
+
+Extract:
+
+* step regex/text
+* implementation body
+* selectors
+* helper methods
+* imports
+* dependencies
+
+Example:
+
+{
+"type": "cypress_step",
+"step": "When user enters valid credentials",
+"implementation": "cy.get('#username').type('admin')...",
+"source": "step-definitions/loginSteps.ts"
+}
+
+# REQUIREMENT TRACEABILITY
+
+Implement relationship mapping:
+
+Requirement
+↓
+Feature File
+↓
+Gherkin Steps
+↓
+Cypress Implementations
+
+This mapping is critical.
+
+The system must support:
+
+* requirement-to-test traceability,
+* reuse detection,
+* impact analysis later.
+
+# RAG RETRIEVAL REQUIREMENTS
+
+Before generating ANY new Gherkin step:
+
+1. Search existing gherkin_steps collection
+2. Search semantic similarity
+3. Search implementation similarity
+4. Suggest reusable steps
+5. Generate ONLY missing steps
+
+The AI must prioritize reuse over generation.
+
+# PRIMARY MVP FEATURE
+
+The most important feature of the platform is:
+
+"Find and reuse existing Gherkin steps before generating new automation."
+
+This should be optimized above everything else.
+
+# AI GENERATION FLOW
+
+Input:
+
+* Jira story
+* Codebeamer requirement
+* acceptance criteria
+
+Flow:
+
+1. Extract semantic meaning
+2. Search reusable steps
+3. Return reusable candidates
+4. Detect missing behaviors
+5. Generate missing Gherkin steps
+6. Generate Cypress implementations only for missing steps
+
+# FRONTEND CHANGES
+
+The frontend must include:
+
+## Reusable Step Suggestions Panel
+
+When a requirement is analyzed:
+
+* show similar existing Gherkin steps,
+* show confidence score,
+* show linked feature file,
+* show linked Cypress implementation.
+
+## Traceability View
+
+Display:
+Requirement
+→ Feature File
+→ Gherkin Steps
+→ Cypress Implementation
+
+# GITHUB REPOSITORY STRATEGY
+
+Use separate repositories:
+
+1. qa-ai-platform
+
+   * AI platform
+   * RAG
+   * vector DB
+   * generation services
+   * frontend/backend
+
+2. test-automation-project
+
+   * existing Cypress automation repository
+
+The AI platform should CONNECT TO and INDEX automation repositories.
+It should NOT contain the automation code directly.
+
+# GITHUB ACTIONS REFINEMENT
+
+Update GitHub Actions pipelines.
+
+The pipeline should:
+
+1. detect changed feature files,
+2. detect new requirements,
+3. re-index only changed automation assets,
+4. update vector database incrementally.
+
+Avoid full re-indexing whenever possible.
+
+# CHUNKING STRATEGY
+
+## Feature Files
+
+Chunk by:
+
+* scenario
+* scenario outline
+
+## Cypress Code
+
+Chunk by:
+
+* step definition
+* helper function
+
+DO NOT use naive character chunking for automation assets.
+
+# EMBEDDING REQUIREMENTS
+
+Generate embeddings separately for:
+
+* business semantics (feature files)
+* technical implementation (Cypress code)
+
+This improves retrieval quality.
+
+# IMPORTANT ENGINEERING PRINCIPLES
+
+Optimize the platform for:
+
+* reusability,
+* consistency,
+* traceability,
+* maintainability,
+* semantic search quality.
+
+NOT for generic enterprise document ingestion.
+
+This is a specialized AI Test Automation Intelligence Platform.
+
+# FINAL OBJECTIVE
+
+The platform should behave like an intelligent QA engineer that:
+
+* understands requirements,
+* knows all existing automation assets,
+* reuses existing test steps,
+* avoids duplication,
+* generates only missing automation,
+* maintains traceability between requirements and automation.

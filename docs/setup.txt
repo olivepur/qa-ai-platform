@@ -1,0 +1,322 @@
+# AI Test Automation Intelligence Platform — Cursor AI Master Prompt
+
+You are a senior AI software architect and full-stack engineer.
+
+Your task is to generate a production-ready MVP platform for AI-powered test automation intelligence.
+
+# BUSINESS CONTEXT
+
+We are a company building test automation using:
+
+* Cypress
+* Cucumber/Gherkin
+* Jira
+* Codebeamer
+
+We already implemented more than 300 reusable Gherkin steps.
+
+Requirements and test cases are managed in:
+
+* Jira
+* Codebeamer
+
+The platform should:
+
+* extract requirements/test cases,
+* build contextual knowledge,
+* reuse existing Gherkin steps,
+* generate missing Gherkin steps,
+* generate Cypress step implementations,
+* store semantic knowledge in a vector database,
+* provide a frontend UI to interact with the system.
+
+The platform must be modular and extensible for future AI agents and workflow automation.
+
+# GOAL OF MVP
+
+The MVP should enable users to:
+
+1. Connect Jira
+2. Connect Codebeamer
+3. Upload feature files and Cypress code
+4. Index existing Gherkin steps into vector database
+5. Query requirements
+6. Suggest reusable Gherkin steps
+7. Generate missing steps
+8. Generate Cypress implementations
+9. Interact through a modern web frontend
+
+# ARCHITECTURE REQUIREMENTS
+
+Generate a monorepo architecture.
+
+# REPOSITORY STRUCTURE
+
+ai-test-platform/
+│
+├── backend/
+│   ├── api/
+│   ├── ingestion/
+│   │   ├── jira/
+│   │   ├── codebeamer/
+│   │   ├── github/
+│   │   └── local-files/
+│   │
+│   ├── rag/
+│   ├── embeddings/
+│   ├── vectorstore/
+│   ├── generation/
+│   │   ├── gherkin/
+│   │   └── cypress/
+│   │
+│   ├── services/
+│   ├── models/
+│   ├── prompts/
+│   └── utils/
+│
+├── frontend/
+│   ├── app/
+│   ├── components/
+│   ├── pages/
+│   ├── services/
+│   └── styles/
+│
+├── vector-db/
+│
+├── docker/
+│
+├── scripts/
+│
+├── docs/
+│
+├── docker-compose.yml
+│
+└── README.md
+
+# TECHNOLOGY STACK
+
+## Backend
+
+* Python 3.12
+* FastAPI
+* LangChain
+* Qdrant
+* PostgreSQL
+* OpenAI API
+* Pydantic
+* SQLAlchemy
+
+## Frontend
+
+* Next.js
+* TypeScript
+* TailwindCSS
+* shadcn/ui
+
+## Infrastructure
+
+* Docker Compose
+
+# BACKEND REQUIREMENTS
+
+Implement:
+
+## 1. Ingestion Services
+
+### Jira Integration
+
+* Connect to Jira REST API
+* Fetch:
+
+  * epics
+  * stories
+  * test cases
+  * comments
+  * acceptance criteria
+
+### Codebeamer Integration
+
+* Connect to Codebeamer REST API
+* Fetch:
+
+  * requirements
+  * test cases
+  * relationships
+
+### GitHub Integration
+
+* Read:
+
+  * feature files
+  * Cypress step definitions
+  * existing automation code
+
+## 2. Vector Database
+
+Use Qdrant.
+
+Collections:
+
+* requirements
+* gherkin_steps
+* cypress_steps
+* feature_files
+
+Each stored document must contain:
+
+* id
+* source
+* metadata
+* embedding
+* content
+* tags
+
+## 3. Embedding Pipeline
+
+Use OpenAI embeddings.
+
+Implement:
+
+* chunking
+* semantic indexing
+* duplicate prevention
+
+## 4. Retrieval System (RAG)
+
+Implement:
+
+* semantic similarity search
+* metadata filtering
+* top-k retrieval
+
+## 5. AI Generation Services
+
+### Gherkin Generator
+
+Input:
+
+* requirement text
+* related context
+
+Output:
+
+* reusable existing steps
+* missing steps
+* generated feature file
+
+### Cypress Generator
+
+Generate:
+
+* Cypress step implementations
+* reusable code snippets
+
+# FRONTEND REQUIREMENTS
+
+Build a modern dashboard UI.
+
+Pages:
+
+## Dashboard
+
+* ingestion statistics
+* indexed documents
+* generated tests
+
+## Requirements Explorer
+
+* browse Jira/Codebeamer requirements
+* semantic search
+
+## AI Test Generator
+
+Input:
+
+* requirement
+
+Output:
+
+* suggested reusable steps
+* generated Gherkin
+* generated Cypress code
+
+## Knowledge Base
+
+* browse indexed Gherkin steps
+* browse Cypress implementations
+* vector search
+
+# UI REQUIREMENTS
+
+Use:
+
+* dark mode
+* responsive layout
+* modern AI assistant design
+* chat-like interaction panel
+* code editors with syntax highlighting
+
+# API REQUIREMENTS
+
+Implement endpoints:
+
+POST /ingest/jira
+POST /ingest/codebeamer
+POST /ingest/github
+
+POST /rag/query
+
+POST /generate/gherkin
+POST /generate/cypress
+
+GET /requirements
+GET /gherkin-steps
+
+# DOCKER REQUIREMENTS
+
+Create docker-compose setup for:
+
+* frontend
+* backend
+* qdrant
+* postgres
+
+# IMPORTANT ENGINEERING REQUIREMENTS
+
+* Use clean architecture
+* Use service layer pattern
+* Use environment variables
+* Use typed schemas everywhere
+* Use async APIs
+* Use modular structure
+* Add logging
+* Add error handling
+* Add health check endpoint
+
+# FUTURE EXTENSIBILITY
+
+Design the system so future additions are easy:
+
+* browser workflow learning
+* autonomous AI agents
+* CI/CD integration
+* Slack integration
+* email ingestion
+* self-healing test automation
+
+# DELIVERABLES
+
+Generate:
+
+1. Full repository structure
+2. Backend implementation
+3. Frontend implementation
+4. Docker configuration
+5. API routes
+6. Qdrant integration
+7. RAG pipeline
+8. Example ingestion services
+9. Example AI generation pipeline
+10. README with setup instructions
+
+The code should be production-quality and runnable locally with Docker Compose.

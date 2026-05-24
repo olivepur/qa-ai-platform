@@ -1,0 +1,54 @@
+# Place this workflow in your test-automation-project repository:
+#   .github/workflows/reindex-automation.yml
+#
+# Triggers incremental re-indexing of changed feature files and step definitions
+# into the qa-ai-platform vector database.
+
+name: Reindex Automation Assets
+
+on:
+  push:
+    paths:
+      - "features/**"
+      - "step-definitions/**"
+      - "support/**"
+  pull_request:
+    paths:
+      - "features/**"
+      - "step-definitions/**"
+      - "support/**"
+  workflow_dispatch:
+
+env:
+  AI_PLATFORM_URL: ${{ secrets.AI_PLATFORM_URL }}
+
+jobs:
+  incremental-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Detect changed automation files
+        id: changed
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            FILES=$(find features step-definitions support -type f \( -name '*.feature' -o -name '*.js' -o -name '*.ts' \) 2>/dev/null | jq -R -s -c 'split("\n")[:-1]' || echo '[]')
+          else
+            FILES=$(git diff --name-only HEAD~1 HEAD -- 'features/**' 'step-definitions/**' 'support/**' | jq -R -s -c 'split("\n")[:-1]' || echo '[]')
+          fi
+          echo "files=$FILES" >> "$GITHUB_OUTPUT"
+          echo "Changed files: $FILES"
+
+      - name: Incremental index via AI platform API
+        if: steps.changed.outputs.files != '[]'
+        run: |
+          curl -sf -X POST "${AI_PLATFORM_URL}/api/v1/ingest/github" \
+            -H "Content-Type: application/json" \
+            -d "{
+              \"owner\": \"${{ github.repository_owner }}\",
+              \"repo\": \"${{ github.event.repository.name }}\",
+              \"branch\": \"${{ github.ref_name }}\",
+              \"changed_paths\": ${{ steps.changed.outputs.files }}
+            }"
